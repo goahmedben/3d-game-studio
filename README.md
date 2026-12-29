@@ -4,7 +4,7 @@
 
 [![Zonavia](media/zonavia.webp)](media/trailer.mp4)
 
-*Zonavia, a browser game made with this process. Click for the trailer with sound.*
+*Zonavia, a browser game made with this process. Click for the trailer with sound, or [play it in your browser](https://goahmedben.github.io/zonavia/).*
 
 Ask an AI for a 3D game and you usually get a cube on a green plane. What is missing is the process around the code: a story worth playing, models that fit together, somebody who looks at the result and says "not good enough yet". This skill is that process.
 
@@ -43,7 +43,7 @@ You need Claude Code, Node.js 20 or newer, Chrome or Edge, and a computer with a
 
 A dragon rider wakes a world of stone: four acts, five bosses, two endings, and a story film drawn from 3D models. It runs in the browser on a laptop without a gaming card.
 
-To be clear about what this proves: Zonavia came **before** the skill, and the skill is what was learned from it. It took many rounds of "this is not good enough". One sentence gives you a playable first version; your feedback takes it further. The game itself is not in this repository. [How it was made, mistakes included](skills/3d-game-studio/references/case-zonavia.md).
+To be clear about what this proves: Zonavia came **before** the skill, and the skill is what was learned from it. It took many rounds of "this is not good enough". One sentence gives you a playable first version; your feedback takes it further. The game itself is not in this repository: [play it here](https://goahmedben.github.io/zonavia/). [How it was made, mistakes included](skills/3d-game-studio/references/case-zonavia.md).
 
 ## Try the examples without Claude
 

@@ -1,0 +1,7 @@
+{
+  "name": "3d-game-studio",
+  "description": "From a scenario to a playable 3D browser game and its trailer: story, scenes, free models, wiring, robot testing, film.",
+  "version": "1.0.0",
+  "license": "MIT",
+  "keywords": ["game", "3d", "threejs", "webgl", "glb", "trailer"]
+}

@@ -1,0 +1,41 @@
+{
+  "engine": {
+    "sound": "assets/engine.ogg",
+    "credit": "Kenney, Starter Kit Racing",
+    "licence": "CC0"
+  },
+  "crash": {
+    "sound": "assets/crash.ogg",
+    "credit": "Kenney, Starter Kit Racing",
+    "licence": "CC0"
+  },
+  "skid": {
+    "sound": "assets/skid.ogg",
+    "credit": "Landeplage, skid sound",
+    "licence": "CC0"
+  },
+  "red": {
+    "file": "assets/red.glb",
+    "credit": "Kenney, Starter Kit Racing",
+    "licence": "CC0",
+    "source": "https://github.com/KenneyNL/Starter-Kit-Racing"
+  },
+  "green": {
+    "file": "assets/green.glb",
+    "credit": "Kenney, Starter Kit Racing",
+    "licence": "CC0",
+    "source": "https://github.com/KenneyNL/Starter-Kit-Racing"
+  },
+  "purple": {
+    "file": "assets/purple.glb",
+    "credit": "Kenney, Starter Kit Racing",
+    "licence": "CC0",
+    "source": "https://github.com/KenneyNL/Starter-Kit-Racing"
+  },
+  "yellow": {
+    "file": "assets/yellow.glb",
+    "credit": "Kenney, Starter Kit Racing",
+    "licence": "CC0",
+    "source": "https://github.com/KenneyNL/Starter-Kit-Racing"
+  }
+}

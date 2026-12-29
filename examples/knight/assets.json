@@ -1,0 +1,20 @@
+{
+  "knight": {
+    "file": "assets/knight.glb",
+    "credit": "Kay Lousberg, KayKit Adventurers",
+    "licence": "CC0",
+    "source": "https://github.com/KayKit-Game-Assets"
+  },
+  "minion": {
+    "file": "assets/minion.glb",
+    "credit": "Kay Lousberg, KayKit Skeletons",
+    "licence": "CC0",
+    "source": "https://github.com/KayKit-Game-Assets"
+  },
+  "warrior": {
+    "file": "assets/warrior.glb",
+    "credit": "Kay Lousberg, KayKit Skeletons",
+    "licence": "CC0",
+    "source": "https://github.com/KayKit-Game-Assets"
+  }
+}

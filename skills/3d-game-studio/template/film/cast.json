@@ -1,0 +1,3 @@
+{
+  "crane": { "file": "film/models/crane.glb", "size": 2.6, "by": "length", "steady": { "head": 0.25, "neck": 0.25, "spine": 0.5 }, "credit": "Game Film Director example", "licence": "free to use for anything" }
+}

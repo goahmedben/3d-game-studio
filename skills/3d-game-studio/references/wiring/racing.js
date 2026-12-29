@@ -1,0 +1,48 @@
+// Pocket Rally: three laps, three rivals, one drift button.
+import { Game, Car, Rival, Track, THREE, V, bumps, clamp, damp, mix } from '../engine/index.js';
+
+const ROAD = [[0, 92], [48, 96], [92, 74], [104, 26], [74, -4], [82, -48], [58, -92], [8, -98], [-20, -66], [6, -30], [-8, 6], [-52, 2], [-84, -34], [-116, -14], [-112, 44], [-66, 78], [-34, 88]];
+const hills = (x, z) => bumps(x * 0.014, z * 0.014, 3) * 24 - 9 + (bumps(x * 0.05, z * 0.05, 6) - 0.5) * 3, LAPS = 3;
+const clock = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0')}`, TH = ['', '1st', '2nd', '3rd', '4th'];
+const coin = () => { const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: 0xffc53a, metalness: 0.6, roughness: 0.3, emissive: 0xa85c00, emissiveIntensity: 0.55 }); g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.14, 28).rotateX(Math.PI / 2), m), new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.075, 8, 28), m)); return g; };
+
+const game = new Game({
+  name: 'Pocket Rally', id: 'pocket-rally', tagline: 'Three laps. Three rivals. Hold the drift, and let the boost go.', theme: { main: '#ff5d3a', 'main-ink': '#fff', bad: '#ff5d3a' }, bloom: 0.25,
+  assets: ['red', 'green', 'purple', 'yellow', 'engine', 'skid', 'crash'], menuMusic: 'wonder', music: 'chase', best: (t) => clock(t),
+  controls: [['W S', 'gas and brake'], ['A D', 'steer'], ['Space', 'hold in a bend to drift: blue sparks give a boost, pink sparks a big one'], ['R', 'back to the road'], ['Gamepad', 'triggers gas and brake, A drift']], touch: [['jump', 'Drift'], ['reset', 'Road']],
+
+  build(G) {
+    G.sky.set('noon', { fog: 0.0026, sun: [-0.55, 0.62, 0.35] }); G.sky.reach = 46; const W = G.world, T = new Track(G, ROAD, { width: 12, hills, laps: LAPS }), r = (G.run = { coins: 0, go: false });
+    W.water(-3.6, { colour: [0.02, 0.2, 0.26] }); W.terrain({ size: 420, cells: 260, height: T.height, path: T.mask, low: [0.12, 0.27, 0.06], high: [0.31, 0.42, 0.1], dirt: [0.5, 0.39, 0.24], grass: 0.9, edge: 196, colour: (x, z, h) => (h < -2.7 ? [0.62, 0.53, 0.34] : null) }); T.build();
+    const off = (d) => (x, z) => T.closest(x, z)[0] > d && T.height(x, z) > -2.6;
+    W.put('oak', W.spots(170, { r: 190, seed: 2, gap: 6, scale: [0.9, 1.7], where: (x, z) => off(11)(x, z) && bumps(x * 0.03, z * 0.03, 8) > 0.45 })); W.put('pine', W.spots(240, { r: 195, seed: 3, gap: 5, scale: [1, 2.1], where: (x, z) => off(12)(x, z) && bumps(x * 0.03, z * 0.03, 8) < 0.47 })); W.put('birch', W.spots(60, { r: 180, seed: 4, gap: 8, where: off(11) })); W.put('rock', W.spots(70, { r: 190, seed: 5, gap: 9, scale: [0.6, 2.4], where: off(11.5) })); W.put('bush', W.spots(170, { r: 180, seed: 6, gap: 4, scale: [0.7, 1.7], where: off(9) }));
+    // Tyre walls outside the sharp bends
+    const tyre = { geometry: new THREE.TorusGeometry(0.42, 0.2, 8, 16).rotateX(Math.PI / 2), material: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 }) }, dark = [], light = []; let last = -9;
+    T.K.forEach((k, i) => { if (Math.abs(k) < 0.03 || i - last < 1) return; last = i; const p = T.at(i / T.n, -Math.sign(k) * (T.w / 2 + 2.6)); G.solids.post(p.x, p.y - 0.5, p.z, 0.75, 1.6); for (let j = 0; j < 3; j++) (Math.floor(i / 3) % 2 ? dark : light).push([p.x, p.z, 1.15, 0, G.solids.ground(p.x, p.z) + 0.2 + j * 0.42]); }); const red = { ...tyre, material: new THREE.MeshStandardMaterial({ color: 0xe0382a, roughness: 0.9 }) }; W.put(tyre, dark); W.put(red, light);
+    // Start gate with a chequered beam
+    const a = T.at(0), y = T.yaw(0), q = document.createElement('canvas'); q.width = 512; q.height = 64; const c = q.getContext('2d'); for (let i = 0; i < 32; i++) for (let j = 0; j < 4; j++) { c.fillStyle = (i + j) % 2 ? '#16161c' : '#f4f1ea'; c.fillRect(i * 16, j * 16, 16, 16); } const tx = new THREE.CanvasTexture(q); tx.colorSpace = THREE.SRGBColorSpace;
+    for (const s of [-1, 1]) { const p = T.at(0, s * (T.w / 2 + 1.6)); W.block(p.x, p.y - 1, p.z, 0.8, 7.6, 0.8, { colour: [0.88, 0.22, 0.14], yaw: y }); } const beam = new THREE.Mesh(new THREE.BoxGeometry(T.w + 4.2, 1.5, 0.5), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.7 })); beam.position.set(a.x, a.y + 6.6, a.z); beam.rotation.y = y; beam.castShadow = true; W.root.add(beam); const line = new THREE.Mesh(new THREE.PlaneGeometry(T.w, 1.6).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: tx, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); line.position.set(a.x, a.y + 0.09, a.z); line.rotation.y = y; line.receiveShadow = true; W.root.add(line);
+    // Flags beside the straight
+    r.flags = []; for (let i = 0; i < 14; i++) { const p = T.at(-0.02 + i * 0.008, (i % 2 ? 1 : -1) * (T.w / 2 + 3.4)), g = new THREE.PlaneGeometry(1.5, 0.95, 8, 1).translate(0.75, 0, 0), m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: [0xff5d3a, 0xffc53a, 0x36b5e0, 0x7a5cff][i % 4], side: THREE.DoubleSide })); W.block(p.x, p.y - 0.5, p.z, 0.12, 5, 0.12, { colour: [0.9, 0.9, 0.88] }); m.position.set(p.x, p.y + 3.9, p.z); m.castShadow = true; W.root.add(m); r.flags.push(m); }
+    // Boost pads and coins
+    r.pads = []; const pad = (u, s) => { const p = T.at(u, s, 0.12), sh = new THREE.Shape([[-1.3, -0.5], [0, 0.5], [1.3, -0.5], [1.3, 0.1], [0, 1.1], [-1.3, 0.1]].map((v) => new THREE.Vector2(...v))), m = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.3, 1.6, 2.4), transparent: true }); for (let i = 0; i < 3; i++) { const x = new THREE.Mesh(new THREE.ShapeGeometry(sh).rotateX(-Math.PI / 2).rotateY(Math.PI), m), d = T.dir(u); x.position.set(p.x + d.x * i * 1.5, T.at(u + (i * 1.5) / T.len).y + 0.13, p.z + d.z * i * 1.5); x.rotation.y = T.yaw(u); W.root.add(x); } r.pads.push({ p, m }); }; pad(0.115, 2); pad(0.36, -2); pad(0.545, 0); pad(0.72, 2.5); pad(0.9, -2);
+    for (const [u, s] of [[0.05, 0], [0.2, 3], [0.285, -3], [0.43, 2], [0.63, -2], [0.8, 1]]) for (let i = 0; i < 5; i++) { const p = T.at(u + (i * 4.5) / T.len, s, 1), put = () => G.pickup(coin(), p, () => { r.coins++; G.sounds.play('coin', { vol: 0.5 }); G.fx.burst(p, 8, { colour: [1.6, 1, 0.2], speed: 4 }); G.player.vel.multiplyScalar(1.03); G.after(12, put); }, { r: 1.2, spin: 3 }); put(); }
+    // The cars
+    const o = { length: 3.5, hold: true }; r.rivals = [['yellow', 0.99, 1.5, 'Sunny'], ['green', 0.95, -1.5, 'Moss'], ['purple', 0.9, 0, 'Plum']].map(([m, skill, lane, name], i) => { const c = new Rival(G, { ...o, model: m, skill, lane, power: 17.5 }); c.name = name; c.hold = true; T.enter(c, i); return c; }); const me = new Car(G, { ...o, model: 'red' }); me.hold = true; T.enter(me, 3);
+    me.onLap = (n, t) => { if (n >= LAPS) { me.hold = true; const p = me.place, all = G.time - r.from; G.finish(p === 1, { title: ['', 'You win the cup', 'Second place', 'Third place', 'Fourth place'][p], score: all, least: true, lines: [['Time', clock(all)], ['Best lap', clock(me.race.best)], ['Coins', r.coins], ['Boosts', r.boosts || 0]] }); return; } if (n > 0) { G.note(`lap ${n} in ${clock(t)}, place ${me.place}`); G.sounds.play('good', { vol: 0.6 }); G.ui.big(n === LAPS - 1 ? 'Last lap' : `Lap ${n + 1}`, clock(t), 1.7); } };
+    for (const c of G.things) c.update?.(1 / 60, G);
+  },
+  begin(G) {
+    const r = G.run, T = G.track, all = [G.player, ...r.rivals], p = G.player.pos, y = G.player.yaw; G.cut(2.6, (t, c, k) => { const a = y + mix(2.4, 3.05, k), d = mix(9, 6, k); c.position.set(p.x + Math.sin(a) * d, p.y + mix(1, 2.6, k), p.z + Math.cos(a) * d); c.lookAt(p.x + Math.sin(y) * 4, p.y + 1, p.z + Math.cos(y) * 4); });
+    ['3', '2', '1'].forEach((t, i) => G.after(2.6 + i * 0.8, () => { G.ui.big(t, '', 0.65); G.sounds.play('tick'); })); G.after(5, () => { G.ui.big('Go!', '', 0.9); G.sounds.play('go'); r.go = true; r.from = G.time; for (const c of all) { c.hold = false; if (c.race) c.race.from = G.time; } }); G.ui.hint('Hold <kbd>Space</kbd> in a bend to drift. Let go for a boost.', 9); T.update();
+  },
+  update(G, dt) {
+    const r = G.run, me = G.player, T = G.track; T.update();
+    for (const p of r.pads) { p.m.opacity = 0.65 + 0.35 * Math.sin(G.time * 7); for (const c of T.cars) if (c.pos.distanceTo(p.p) < 3 && c.boostT < 0.4) { c.boost(1.1); if (c === me) r.boosts = (r.boosts || 0) + 1; } }
+    G.ui.number('place', TH[me.place || 4], { label: 'Place', where: 'tl' }); G.ui.number('lap', `${clamp(me.race.lap + 1, 1, LAPS)} / ${LAPS}`, { label: 'Lap', where: 'tr' }); G.ui.number('time', clock(r.go ? G.time - r.from : 0), { label: 'Time', where: 'tr' }); G.ui.number('coins', r.coins, { label: 'Coins', where: 'tr' }); r.kmh = damp(r.kmh || 0, me.speed * 3.6, 9, dt); G.ui.number('speed', Math.round(r.kmh), { label: 'km/h', where: 'br' }); G.ui.bar('drift', clamp((me.charge || 0) / 1.4, 0, 1), { label: 'Drift', where: 'br', colour: (me.charge || 0) > 1.2 ? '#e66bff' : '#42b8ff' });
+    if (me.race.back && me.speed > 6) { r.wrong = (r.wrong || 0) + dt; if (r.wrong > 1) G.ui.big('Wrong way', '', 0.3); } else r.wrong = 0; if (me.pos.y < -3.3 && !me.hold) { G.fx.burst(me.pos, 30, { colour: [0.5, 0.8, 1], speed: 7, up: 5, glow: false, size: 0.4 }); me.reset(); }
+    r.flags.forEach((f, i) => { const P = f.geometry.attributes.position; for (let k = 0; k < P.count; k++) P.setZ(k, Math.sin(G.time * 7 - P.getX(k) * 3 + i) * 0.16 * P.getX(k)); P.needsUpdate = true; });
+  },
+  menu(G, t) { const T = G.track, u = (t * 0.012) % 1, p = T.at(u, 5), q = T.at(u + 0.05), c = G.camera; c.fov = 56; c.updateProjectionMatrix(); c.position.set(p.x, p.y + 5.5, p.z); G.look_ ||= q.clone(); G.look_.lerp(q, 0.03); c.lookAt(G.look_.x, G.look_.y + 1.2, G.look_.z); G.focus.copy(p); },
+});
+game.start();

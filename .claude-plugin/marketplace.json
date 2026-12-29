@@ -1,0 +1,7 @@
+{
+  "name": "3d-game-studio",
+  "owner": { "name": "3D Game Studio" },
+  "plugins": [
+    { "name": "3d-game-studio", "source": "./", "description": "From a scenario to a playable 3D browser game and its trailer." }
+  ]
+}
